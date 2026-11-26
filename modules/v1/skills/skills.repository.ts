@@ -19,6 +19,16 @@ class SkillsRepository {
       .where(and(eq(skills.userId, userId), ARCHIVE_FILTERS[status]()))
       .orderBy(asc(skills.name));
   }
+
+  // Both conditions on purpose: id alone would let any user read any skill (IDOR).
+  async findByIdForUser(userId: string, skillId: string): Promise<Skill | undefined> {
+    const [skill] = await db
+      .select()
+      .from(skills)
+      .where(and(eq(skills.id, skillId), eq(skills.userId, userId)))
+      .limit(1);
+    return skill;
+  }
 }
 
 export default SkillsRepository;

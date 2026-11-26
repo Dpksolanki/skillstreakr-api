@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import { requireUser } from "../../../middleware/index.js";
 import { parseInput } from "../../../utils/validate.js";
-import { listSkillsQuerySchema } from "./skills.schema.js";
+import { listSkillsQuerySchema, skillIdParamsSchema } from "./skills.schema.js";
 import SkillsService from "./skills.service.js";
 
 const skillsService = new SkillsService();
@@ -15,4 +15,11 @@ const listSkills = (req: Request) => {
   return skillsService.list(user.id, query, req.log);
 };
 
-export { listSkills };
+/** GET /v1/skills/:id — one of my skills (archived ones too); 404 if it isn't mine. */
+const getSkill = (req: Request) => {
+  const user = requireUser(req);
+  const params = parseInput(skillIdParamsSchema, req.params);
+  return skillsService.getById(user.id, params.id, req.log);
+};
+
+export { listSkills, getSkill };

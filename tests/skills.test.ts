@@ -92,3 +92,52 @@ describe("GET /v1/skills", () => {
     expect(res.body.message).toBe("Something went wrong");
   });
 });
+
+describe("GET /v1/skills/:id", () => {
+  it("returns my skill, looked up with my user id (no IDOR)", async () => {
+    const findByIdForUser = vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(dsa);
+
+    const res = await request(app).get(`/v1/skills/${dsa.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe(dsa.id);
+    expect(findByIdForUser).toHaveBeenCalledWith(devUser.id, dsa.id);
+  });
+
+  it("returns an archived skill too", async () => {
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(guitar);
+
+    const res = await request(app).get(`/v1/skills/${guitar.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.archivedAt).not.toBeNull();
+  });
+
+  it("returns 404 when the skill doesn't exist or isn't mine", async () => {
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(undefined);
+
+    const res = await request(app).get(`/v1/skills/${dsa.id}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe("Skill not found");
+  });
+
+  it("returns 400 for an id that is not a UUID, without touching the database", async () => {
+    const findByIdForUser = vi.spyOn(SkillsRepository.prototype, "findByIdForUser");
+
+    const res = await request(app).get("/v1/skills/abc");
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors.fieldErrors.id).toBeDefined();
+    expect(findByIdForUser).not.toHaveBeenCalled();
+  });
+
+  it("returns 500 with a safe message when the database fails", async () => {
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockRejectedValue(new Error("db down"));
+
+    const res = await request(app).get(`/v1/skills/${dsa.id}`);
+
+    expect(res.status).toBe(500);
+    expect(res.body.message).toBe("Something went wrong");
+  });
+});
