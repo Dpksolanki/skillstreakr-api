@@ -1,7 +1,7 @@
 import { and, asc, eq, isNotNull, isNull, type SQL } from "drizzle-orm";
 import { db } from "../../../db/index.js";
 import { skills, type Skill } from "../../../db/schema/index.js";
-import type { ListSkillsQuery } from "./skills.schema.js";
+import type { CreateSkillBody, ListSkillsQuery } from "./skills.schema.js";
 
 // Which archive condition each ?status= adds; "all" adds none (and() skips undefined).
 const ARCHIVE_FILTERS: Record<ListSkillsQuery["status"], () => SQL | undefined> = {
@@ -27,6 +27,17 @@ class SkillsRepository {
       .from(skills)
       .where(and(eq(skills.id, skillId), eq(skills.userId, userId)))
       .limit(1);
+    return skill;
+  }
+
+  async createForUser(userId: string, body: CreateSkillBody): Promise<Skill> {
+    // userId after the spread, so the logged-in user always wins over anything in the body.
+    const [skill] = await db
+      .insert(skills)
+      .values({ ...body, userId })
+      .returning();
+    // Insert ... returning always gives one row or throws; this only guards against a bug.
+    if (!skill) throw new Error("Insert into skills returned no row");
     return skill;
   }
 }

@@ -1,7 +1,7 @@
 import type { Logger } from "pino";
 import type { Skill } from "../../../db/schema/index.js";
-import { ErrorHandler, NOT_FOUND } from "../../../helper/index.js";
-import type { ListSkillsQuery } from "./skills.schema.js";
+import { ErrorHandler, mapDatabaseError, NOT_FOUND } from "../../../helper/index.js";
+import type { CreateSkillBody, ListSkillsQuery } from "./skills.schema.js";
 import SkillsRepository from "./skills.repository.js";
 
 class SkillsService {
@@ -52,6 +52,27 @@ class SkillsService {
     }
 
     log.info({ ...baseLog, step: "FETCH_SKILL_FROM_DB" }, "Skill fetched");
+    return skill;
+  }
+
+  async create(userId: string, body: CreateSkillBody, log: Logger): Promise<Skill> {
+    const baseLog = { service: "skills", module: "create_skill", userId, name: body.name, template: body.template };
+
+    // try/catch only around the database call.
+    let skill: Skill;
+    try {
+      skill = await this.repository.createForUser(userId, body);
+    } catch (error) {
+      // A known constraint error (e.g. duplicate name -> 409) is the user's mistake, not a failure.
+      if (mapDatabaseError(error)) {
+        log.warn({ ...baseLog, step: "CREATE_SKILL_IN_DB", error }, "Skill rejected by a database rule");
+      } else {
+        log.error({ ...baseLog, step: "CREATE_SKILL_IN_DB", error }, "Failed to create skill");
+      }
+      throw error;
+    }
+
+    log.info({ ...baseLog, step: "CREATE_SKILL_IN_DB", skillId: skill.id }, "Skill created");
     return skill;
   }
 }

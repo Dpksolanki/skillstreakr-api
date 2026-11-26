@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import { requireUser } from "../../../middleware/index.js";
 import { parseInput } from "../../../utils/validate.js";
-import { listSkillsQuerySchema, skillIdParamsSchema } from "./skills.schema.js";
+import { createSkillBodySchema, listSkillsQuerySchema, skillIdParamsSchema } from "./skills.schema.js";
 import SkillsService from "./skills.service.js";
 
 const skillsService = new SkillsService();
@@ -22,4 +22,11 @@ const getSkill = (req: Request) => {
   return skillsService.getById(user.id, params.id, req.log);
 };
 
-export { listSkills, getSkill };
+/** POST /v1/skills — create a skill for the current user; 201 with the new skill. */
+const createSkill = (req: Request) => {
+  const user = requireUser(req);
+  const body = parseInput(createSkillBodySchema, req.body);
+  return skillsService.create(user.id, body, req.log);
+};
+
+export { listSkills, getSkill, createSkill };
