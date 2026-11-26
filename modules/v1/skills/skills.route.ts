@@ -1,7 +1,7 @@
 import express from "express";
 import { CREATED } from "../../../helper/index.js";
 import { dispatcher } from "../../../middleware/index.js";
-import { createSkill, getSkill, listSkills } from "./skills.controller.js";
+import { archiveSkill, createSkill, getSkill, listSkills, updateSkill } from "./skills.controller.js";
 
 const router = express.Router();
 
@@ -9,5 +9,9 @@ const router = express.Router();
 router.get("/", (req, res, next) => dispatcher(req, res, next, listSkills));
 router.get("/:id", (req, res, next) => dispatcher(req, res, next, getSkill));
 router.post("/", (req, res, next) => dispatcher(req, res, next, createSkill, CREATED));
+// PATCH, not PUT: only the fields sent change (PUT would mean "replace the whole skill").
+router.patch("/:id", (req, res, next) => dispatcher(req, res, next, updateSkill));
+// POST: archive is an action ("do this"), not an edit of fields the client sends.
+router.post("/:id/archive", (req, res, next) => dispatcher(req, res, next, archiveSkill));
 
 export default router;

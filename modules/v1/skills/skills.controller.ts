@@ -1,7 +1,12 @@
 import type { Request } from "express";
 import { requireUser } from "../../../middleware/index.js";
 import { parseInput } from "../../../utils/validate.js";
-import { createSkillBodySchema, listSkillsQuerySchema, skillIdParamsSchema } from "./skills.schema.js";
+import {
+  createSkillBodySchema,
+  listSkillsQuerySchema,
+  skillIdParamsSchema,
+  updateSkillBodySchema,
+} from "./skills.schema.js";
 import SkillsService from "./skills.service.js";
 
 const skillsService = new SkillsService();
@@ -29,4 +34,19 @@ const createSkill = (req: Request) => {
   return skillsService.create(user.id, body, req.log);
 };
 
-export { listSkills, getSkill, createSkill };
+/** PATCH /v1/skills/:id — change the name, color, goal or details of one of my active skills. */
+const updateSkill = (req: Request) => {
+  const user = requireUser(req);
+  const params = parseInput(skillIdParamsSchema, req.params);
+  const body = parseInput(updateSkillBodySchema, req.body);
+  return skillsService.update(user.id, params.id, body, req.log);
+};
+
+/** POST /v1/skills/:id/archive — hide one of my skills, keeping its history; archiving twice is fine. */
+const archiveSkill = (req: Request) => {
+  const user = requireUser(req);
+  const params = parseInput(skillIdParamsSchema, req.params);
+  return skillsService.archive(user.id, params.id, req.log);
+};
+
+export { listSkills, getSkill, createSkill, updateSkill, archiveSkill };

@@ -141,3 +141,133 @@ describe("GET /v1/skills/:id", () => {
     expect(res.body.message).toBe("Something went wrong");
   });
 });
+
+describe("PATCH /v1/skills/:id", () => {
+  const patch = (id: string, body: object) => request(app).patch(`/v1/skills/${id}`).send(body);
+
+  it("changes only the fields that were sent, for my skill", async () => {
+    const updateForUser = vi
+      .spyOn(SkillsRepository.prototype, "updateForUser")
+      .mockResolvedValue({ ...dsa, name: "DSA 2" });
+
+    const res = await patch(dsa.id, { name: "DSA 2" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe("DSA 2");
+    // Only name: color, goal and details are not wiped.
+    expect(updateForUser).toHaveBeenCalledWith(devUser.id, dsa.id, { name: "DSA 2" });
+  });
+
+  it("clears the color with null", async () => {
+    const updateForUser = vi
+      .spyOn(SkillsRepository.prototype, "updateForUser")
+      .mockResolvedValue({ ...dsa, color: null });
+
+    const res = await patch(dsa.id, { color: null });
+
+    expect(res.status).toBe(200);
+    expect(updateForUser).toHaveBeenCalledWith(devUser.id, dsa.id, { color: null });
+  });
+
+  it("returns 400 for an empty body or a body with only template / userId", async () => {
+    const updateForUser = vi.spyOn(SkillsRepository.prototype, "updateForUser");
+
+    for (const body of [{}, { template: "course" }, { userId: "someone-else" }]) {
+      const res = await patch(dsa.id, body);
+      expect(res.status).toBe(400);
+      expect(res.body.errors.formErrors).toContain("Send at least one field to update");
+    }
+    expect(updateForUser).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 when the skill doesn't exist or isn't mine", async () => {
+    vi.spyOn(SkillsRepository.prototype, "updateForUser").mockResolvedValue(undefined);
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(undefined);
+
+    const res = await patch(dsa.id, { name: "DSA 2" });
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe("Skill not found");
+  });
+
+  it("returns 409 when the skill is archived", async () => {
+    vi.spyOn(SkillsRepository.prototype, "updateForUser").mockResolvedValue(undefined);
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(guitar);
+
+    const res = await patch(guitar.id, { name: "Guitar 2" });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe("Skill is archived. Restore it first.");
+  });
+
+  it("returns 409 when the new name clashes with another active skill", async () => {
+    const duplicate = Object.assign(new Error("Failed query"), { cause: { code: "23505" } });
+    vi.spyOn(SkillsRepository.prototype, "updateForUser").mockRejectedValue(duplicate);
+
+    const res = await patch(dsa.id, { name: "English" });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toBe("This already exists");
+  });
+
+  it("returns 400 for an id that is not a UUID", async () => {
+    const res = await patch("abc", { name: "DSA 2" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors.fieldErrors.id).toBeDefined();
+  });
+});
+
+describe("POST /v1/skills/:id/archive", () => {
+  const archive = (id: string) => request(app).post(`/v1/skills/${id}/archive`);
+
+  it("archives my active skill", async () => {
+    const archivedNow = { ...dsa, archivedAt: new Date("2026-11-27T10:00:00Z") };
+    const archiveForUser = vi.spyOn(SkillsRepository.prototype, "archiveForUser").mockResolvedValue(archivedNow);
+
+    const res = await archive(dsa.id);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.archivedAt).toBe("2026-11-27T10:00:00.000Z");
+    expect(archiveForUser).toHaveBeenCalledWith(devUser.id, dsa.id);
+  });
+
+  it("returns 200 with the skill unchanged when it is already archived (idempotent)", async () => {
+    vi.spyOn(SkillsRepository.prototype, "archiveForUser").mockResolvedValue(undefined);
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(guitar);
+
+    const res = await archive(guitar.id);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.id).toBe(guitar.id);
+    expect(res.body.data.archivedAt).toBe(guitar.archivedAt?.toISOString());
+  });
+
+  it("returns 404 when the skill doesn't exist or isn't mine", async () => {
+    vi.spyOn(SkillsRepository.prototype, "archiveForUser").mockResolvedValue(undefined);
+    vi.spyOn(SkillsRepository.prototype, "findByIdForUser").mockResolvedValue(undefined);
+
+    const res = await archive(dsa.id);
+
+    expect(res.status).toBe(404);
+    expect(res.body.message).toBe("Skill not found");
+  });
+
+  it("returns 400 for an id that is not a UUID, without touching the database", async () => {
+    const archiveForUser = vi.spyOn(SkillsRepository.prototype, "archiveForUser");
+
+    const res = await archive("abc");
+
+    expect(res.status).toBe(400);
+    expect(archiveForUser).not.toHaveBeenCalled();
+  });
+
+  it("returns 500 with a safe message when the database fails", async () => {
+    vi.spyOn(SkillsRepository.prototype, "archiveForUser").mockRejectedValue(new Error("db down"));
+
+    const res = await archive(dsa.id);
+
+    expect(res.status).toBe(500);
+    expect(res.body.message).toBe("Something went wrong");
+  });
+});
