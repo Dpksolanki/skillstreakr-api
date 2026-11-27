@@ -19,7 +19,10 @@ export default defineConfig([
     },
     rules: {
       // Unused names are errors; prefix with _ when a parameter must exist (Express error handler).
-      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
       // `import type` for types only, so they disappear from the build.
       "@typescript-eslint/consistent-type-imports": "error",
       // Use the pino logger; console only for errors before the logger exists (config/env.ts).

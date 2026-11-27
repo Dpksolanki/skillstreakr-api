@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  check,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./columns.js";
 
 export const USER_ROLES = ["user", "admin"] as const;
@@ -26,10 +33,13 @@ export const users = pgTable(
     uniqueIndex("users_email_lower_unique").on(sql`lower(${t.email})`),
     check("users_email_length", sql`char_length(${t.email}) <= 254`),
     check("users_name_length", sql`char_length(${t.name}) BETWEEN 1 AND 100`),
-    check("users_daily_goal_range", sql`${t.dailyGoalMinutes} BETWEEN 1 AND 1440`),
+    check(
+      "users_daily_goal_range",
+      sql`${t.dailyGoalMinutes} BETWEEN 1 AND 1440`
+    ),
     check("users_role_valid", sql`${t.role} IN ('user', 'admin')`),
     check("users_plan_valid", sql`${t.plan} IN ('free', 'pro')`),
-  ],
+  ]
 );
 
 export type User = typeof users.$inferSelect;

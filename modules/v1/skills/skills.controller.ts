@@ -49,4 +49,18 @@ const archiveSkill = (req: Request) => {
   return skillsService.archive(user.id, params.id, req.log);
 };
 
-export { listSkills, getSkill, createSkill, updateSkill, archiveSkill };
+/** POST /v1/skills/:id/restore — bring back one of my archived skills; 409 if an active one has its name. */
+const restoreSkill = (req: Request) => {
+  const user = requireUser(req);
+  const params = parseInput(skillIdParamsSchema, req.params);
+  return skillsService.restore(user.id, params.id, req.log);
+};
+
+export {
+  listSkills,
+  getSkill,
+  createSkill,
+  updateSkill,
+  archiveSkill,
+  restoreSkill,
+};

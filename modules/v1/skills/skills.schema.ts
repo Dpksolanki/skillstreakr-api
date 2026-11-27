@@ -18,7 +18,11 @@ export type SkillIdParams = z.output<typeof skillIdParamsSchema>;
 // Rules for each editable field, written once. Limits match the database CHECK rules in db/schema/skills.ts.
 // No defaults here: create adds them; update must not, or a PATCH would wipe the fields it didn't send.
 const skillFields = {
-  name: z.string().trim().min(1, "Skill name cannot be empty").max(60, "Skill name cannot exceed 60 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Skill name cannot be empty")
+    .max(60, "Skill name cannot exceed 60 characters"),
   color: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Color must be a hex code like #22c55e")
@@ -40,6 +44,8 @@ export type CreateSkillBody = z.output<typeof createSkillBodySchema>;
 export const updateSkillBodySchema = z
   .object(skillFields)
   .partial()
-  .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field to update" });
+  .refine((body) => Object.keys(body).length > 0, {
+    message: "Send at least one field to update",
+  });
 
 export type UpdateSkillBody = z.output<typeof updateSkillBodySchema>;

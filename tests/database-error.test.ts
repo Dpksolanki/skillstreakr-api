@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mapDatabaseError } from "../helper/index.js";
 
 // Shaped like Drizzle's DrizzleQueryError: the Postgres error sits in `cause`.
-const drizzleError = (code: string) => Object.assign(new Error("Failed query"), { cause: { code } });
+const drizzleError = (code: string) =>
+  Object.assign(new Error("Failed query"), { cause: { code } });
 
 describe("mapDatabaseError", () => {
   it.each([

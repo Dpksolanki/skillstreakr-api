@@ -5,8 +5,14 @@ import HealthRepository from "../modules/v1/health/health.repository.js";
 
 // The checks are replaced, so these tests need no running Postgres or Redis (CI has neither).
 const mockChecks = (database: "up" | "down", redis: "up" | "down") => {
-  vi.spyOn(HealthRepository.prototype, "checkDatabase").mockResolvedValue({ status: database, latencyMs: 1 });
-  vi.spyOn(HealthRepository.prototype, "checkRedis").mockResolvedValue({ status: redis, latencyMs: 1 });
+  vi.spyOn(HealthRepository.prototype, "checkDatabase").mockResolvedValue({
+    status: database,
+    latencyMs: 1,
+  });
+  vi.spyOn(HealthRepository.prototype, "checkRedis").mockResolvedValue({
+    status: redis,
+    latencyMs: 1,
+  });
 };
 
 afterEach(() => {

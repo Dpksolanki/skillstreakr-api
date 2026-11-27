@@ -17,7 +17,7 @@ export const dailyLogs = pgTable(
   (t) => [
     // One daily log per user per local date; also serves "today", date ranges and the streak.
     uniqueIndex("daily_logs_user_date_unique").on(t.userId, t.logDate),
-  ],
+  ]
 );
 
 export type DailyLog = typeof dailyLogs.$inferSelect;

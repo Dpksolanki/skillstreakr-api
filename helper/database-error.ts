@@ -2,16 +2,31 @@ import { ErrorHandler } from "./error-handler.js";
 import { BAD_REQUEST, CONFLICT } from "./status-codes.js";
 
 // Postgres error codes we expect from our own constraints, and what the client should see.
-const POSTGRES_ERRORS: Record<string, { statusCode: number; message: string }> = {
-  "23505": { statusCode: CONFLICT, message: "This already exists" },
-  "23503": { statusCode: CONFLICT, message: "A related record is missing or still in use" },
-  "23514": { statusCode: BAD_REQUEST, message: "A value is outside the allowed range" },
-  "23502": { statusCode: BAD_REQUEST, message: "A required value is missing" },
-  "22P02": { statusCode: BAD_REQUEST, message: "A value has the wrong format" },
-};
+const POSTGRES_ERRORS: Record<string, { statusCode: number; message: string }> =
+  {
+    "23505": { statusCode: CONFLICT, message: "This already exists" },
+    "23503": {
+      statusCode: CONFLICT,
+      message: "A related record is missing or still in use",
+    },
+    "23514": {
+      statusCode: BAD_REQUEST,
+      message: "A value is outside the allowed range",
+    },
+    "23502": {
+      statusCode: BAD_REQUEST,
+      message: "A required value is missing",
+    },
+    "22P02": {
+      statusCode: BAD_REQUEST,
+      message: "A value has the wrong format",
+    },
+  };
 
 // Drizzle wraps the driver error (DrizzleQueryError.cause), so look a few levels down for the code.
-const findKnownError = (error: unknown): { statusCode: number; message: string } | undefined => {
+const findKnownError = (
+  error: unknown
+): { statusCode: number; message: string } | undefined => {
   let current = error;
   for (let depth = 0; depth < 3; depth++) {
     if (typeof current !== "object" || current === null) return undefined;

@@ -10,7 +10,10 @@ const schema = z.object({
 
 describe("parseInput", () => {
   it("returns typed, cleaned data when valid", () => {
-    expect(parseInput(schema, { name: "  DSA ", minutes: "30" })).toEqual({ name: "DSA", minutes: 30 });
+    expect(parseInput(schema, { name: "  DSA ", minutes: "30" })).toEqual({
+      name: "DSA",
+      minutes: 30,
+    });
   });
 
   it("throws a 400 ErrorHandler with the field errors when invalid", () => {

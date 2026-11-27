@@ -1,5 +1,16 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["app.ts", "bin", "config", "core", "db", "helper", "middleware", "modules", "utils", "types"],
+  "include": [
+    "app.ts",
+    "bin",
+    "config",
+    "core",
+    "db",
+    "helper",
+    "middleware",
+    "modules",
+    "utils",
+    "types"
+  ],
   "exclude": ["db/migrations", "db/seed.ts"]
 }

@@ -17,7 +17,8 @@ const healthCheck = (req: Request, res: Response): Promise<void> =>
     res.status(statusCode).json({
       status: data.status === "up" ? SUCCESS : FAILURE,
       statusCode,
-      message: data.status === "up" ? "Service is healthy" : "Service is unhealthy",
+      message:
+        data.status === "up" ? "Service is healthy" : "Service is unhealthy",
       data,
     });
   });

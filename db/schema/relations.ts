@@ -23,7 +23,10 @@ export const dailyLogsRelations = relations(dailyLogs, ({ one, many }) => ({
 }));
 
 export const logEntriesRelations = relations(logEntries, ({ one }) => ({
-  dailyLog: one(dailyLogs, { fields: [logEntries.dailyLogId], references: [dailyLogs.id] }),
+  dailyLog: one(dailyLogs, {
+    fields: [logEntries.dailyLogId],
+    references: [dailyLogs.id],
+  }),
   user: one(users, { fields: [logEntries.userId], references: [users.id] }),
   skill: one(skills, { fields: [logEntries.skillId], references: [skills.id] }),
 }));

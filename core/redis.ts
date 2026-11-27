@@ -11,7 +11,9 @@ export const redis = new Redis(env.REDIS_URL, {
 });
 
 // Without a listener, a lost connection would crash the process with an "unhandled error" event.
-redis.on("error", (error) => logger.warn({ err: error }, "Redis connection error"));
+redis.on("error", (error) =>
+  logger.warn({ err: error }, "Redis connection error")
+);
 
 export const closeRedis = async (): Promise<void> => {
   if (redis.status !== "end" && redis.status !== "wait") await redis.quit();
