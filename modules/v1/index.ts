@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { currentUser } from "../../middleware/index.js";
 import health from "./health/index.js";
+import logs from "./logs/index.js";
 import skills from "./skills/index.js";
 import users from "./users/index.js";
 
@@ -13,5 +14,6 @@ v1.use("/health", health);
 // Need a user: currentUser runs first and sets req.user
 v1.use("/me", currentUser, users);
 v1.use("/skills", currentUser, skills);
+v1.use("/logs", currentUser, logs);
 
 export default v1;
