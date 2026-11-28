@@ -157,7 +157,8 @@ export const id = () =>
     .primaryKey()
     .$defaultFn(() => uuidv7());
 
-export const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+export const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
 export const updatedAt = () =>
   timestamp("updated_at", { withTimezone: true })
@@ -179,7 +180,13 @@ They are **functions** (`id()`), not shared objects, so every table gets its own
 ### 5.2 A table file (`db/schema/skills.ts` as the example)
 
 ```ts
-export const SKILL_TEMPLATES = ["general", "practice", "language", "course", "project"] as const;
+export const SKILL_TEMPLATES = [
+  "general",
+  "practice",
+  "language",
+  "course",
+  "project",
+] as const;
 
 export const skills = pgTable(
   "skills", // 1. table name in Postgres
@@ -190,10 +197,15 @@ export const skills = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    template: text("template", { enum: SKILL_TEMPLATES }).notNull().default("general"),
+    template: text("template", { enum: SKILL_TEMPLATES })
+      .notNull()
+      .default("general"),
     color: text("color"),
     dailyGoalMinutes: integer("daily_goal_minutes"),
-    details: jsonb("details").$type<Record<string, unknown>>().notNull().default({}),
+    details: jsonb("details")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -206,7 +218,7 @@ export const skills = pgTable(
       .where(sql`${t.archivedAt} IS NULL`),
     check("skills_name_length", sql`char_length(${t.name}) BETWEEN 1 AND 60`),
     // ...more checks
-  ],
+  ]
 );
 
 export type Skill = typeof skills.$inferSelect;
@@ -490,14 +502,18 @@ const mySkills = await db
   .orderBy(asc(skills.name));
 
 // only some columns
-const names = await db.select({ id: skills.id, name: skills.name }).from(skills).where(eq(skills.userId, userId));
+const names = await db
+  .select({ id: skills.id, name: skills.name })
+  .from(skills)
+  .where(eq(skills.userId, userId));
 ```
 
 ### 10.2 Relational query with `with`
 
 ```ts
 const today = await db.query.dailyLogs.findFirst({
-  where: (d, { and, eq }) => and(eq(d.userId, userId), eq(d.logDate, "2026-11-23")),
+  where: (d, { and, eq }) =>
+    and(eq(d.userId, userId), eq(d.logDate, "2026-11-23")),
   with: {
     entries: {
       columns: { id: true, minutes: true, kind: true, note: true },
@@ -525,7 +541,12 @@ const weekly = await db
   .from(logEntries)
   .innerJoin(dailyLogs, eq(dailyLogs.id, logEntries.dailyLogId))
   .innerJoin(skills, eq(skills.id, logEntries.skillId))
-  .where(and(eq(logEntries.userId, userId), between(dailyLogs.logDate, "2026-11-17", "2026-11-23")))
+  .where(
+    and(
+      eq(logEntries.userId, userId),
+      between(dailyLogs.logDate, "2026-11-17", "2026-11-23")
+    )
+  )
   .groupBy(skills.id, skills.name)
   .orderBy(desc(sql`sum(${logEntries.minutes})`));
 ```
@@ -566,7 +587,9 @@ if (!archived) throw new ErrorHandler(NOT_FOUND, "Skill not found"); // other us
 ### 10.6 Delete
 
 ```ts
-await db.delete(logEntries).where(and(eq(logEntries.id, entryId), eq(logEntries.userId, userId)));
+await db
+  .delete(logEntries)
+  .where(and(eq(logEntries.id, entryId), eq(logEntries.userId, userId)));
 ```
 
 **Always** include `userId` in the `where` of updates and deletes, so a user can only change their own rows.
@@ -574,7 +597,9 @@ await db.delete(logEntries).where(and(eq(logEntries.id, entryId), eq(logEntries.
 ### 10.7 Raw SQL when needed
 
 ```ts
-const result = await db.execute(sql`select count(*)::int as total from ${skills} where ${skills.userId} = ${userId}`);
+const result = await db.execute(
+  sql`select count(*)::int as total from ${skills} where ${skills.userId} = ${userId}`
+);
 ```
 
 `${userId}` becomes a parameter, not glued text, so it's still safe. Use raw SQL only when the builder can't express the query.
@@ -616,7 +641,13 @@ const entry = await db.transaction(async (tx) => {
 
   const [created] = await tx
     .insert(logEntries)
-    .values({ dailyLogId: day!.id, userId: user.id, skillId, minutes: 30, kind: "practice" })
+    .values({
+      dailyLogId: day!.id,
+      userId: user.id,
+      skillId,
+      minutes: 30,
+      kind: "practice",
+    })
     .returning();
 
   return created;
@@ -743,7 +774,12 @@ npm run db:studio                             # browse data in the browser
 
 ```ts
 import { db } from "../../../db/index.js";
-import { users, skills, dailyLogs, logEntries } from "../../../db/schema/index.js";
+import {
+  users,
+  skills,
+  dailyLogs,
+  logEntries,
+} from "../../../db/schema/index.js";
 import type { Skill, NewSkill } from "../../../db/schema/index.js";
 import {
   and,

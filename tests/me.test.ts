@@ -25,19 +25,27 @@ afterEach(() => {
 
 describe("GET /v1/me", () => {
   it("returns the current user's profile without the password hash", async () => {
-    vi.spyOn(UsersRepository.prototype, "findByEmail").mockResolvedValue(devUser);
+    vi.spyOn(UsersRepository.prototype, "findByEmail").mockResolvedValue(
+      devUser
+    );
     vi.spyOn(UsersRepository.prototype, "findById").mockResolvedValue(devUser);
 
     const res = await request(app).get("/v1/me");
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toMatchObject({ id: devUser.id, email: devUser.email, timezone: "Asia/Kolkata" });
+    expect(res.body.data).toMatchObject({
+      id: devUser.id,
+      email: devUser.email,
+      timezone: "Asia/Kolkata",
+    });
     expect(res.body.data).not.toHaveProperty("passwordHash");
     expect(res.body.data).not.toHaveProperty("password_hash");
   });
 
   it("returns 401 when the dev user has not been seeded", async () => {
-    vi.spyOn(UsersRepository.prototype, "findByEmail").mockResolvedValue(undefined);
+    vi.spyOn(UsersRepository.prototype, "findByEmail").mockResolvedValue(
+      undefined
+    );
 
     const res = await request(app).get("/v1/me");
 
@@ -46,8 +54,12 @@ describe("GET /v1/me", () => {
   });
 
   it("returns 409 when the database reports a duplicate", async () => {
-    const duplicate = Object.assign(new Error("Failed query"), { cause: { code: "23505" } });
-    vi.spyOn(UsersRepository.prototype, "findByEmail").mockRejectedValue(duplicate);
+    const duplicate = Object.assign(new Error("Failed query"), {
+      cause: { code: "23505" },
+    });
+    vi.spyOn(UsersRepository.prototype, "findByEmail").mockRejectedValue(
+      duplicate
+    );
 
     const res = await request(app).get("/v1/me");
 

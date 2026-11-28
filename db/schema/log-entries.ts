@@ -1,11 +1,25 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./columns.js";
 import { dailyLogs } from "./daily-logs.js";
 import { skills } from "./skills.js";
 import { users } from "./users.js";
 
-export const LOG_ENTRY_KINDS = ["study", "practice", "revision", "writing", "speaking", "build"] as const;
+export const LOG_ENTRY_KINDS = [
+  "study",
+  "practice",
+  "revision",
+  "writing",
+  "speaking",
+  "build",
+] as const;
 
 // Design and reasons: docs/db-design.md section 6.
 export const logEntries = pgTable(
@@ -38,10 +52,10 @@ export const logEntries = pgTable(
     check("log_entries_minutes_range", sql`${t.minutes} BETWEEN 1 AND 1440`),
     check(
       "log_entries_kind_valid",
-      sql`${t.kind} IN ('study', 'practice', 'revision', 'writing', 'speaking', 'build')`,
+      sql`${t.kind} IN ('study', 'practice', 'revision', 'writing', 'speaking', 'build')`
     ),
     check("log_entries_note_length", sql`char_length(${t.note}) <= 2000`),
-  ],
+  ]
 );
 
 export type LogEntry = typeof logEntries.$inferSelect;

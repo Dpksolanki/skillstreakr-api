@@ -4,7 +4,11 @@ import { users, type User } from "../../../db/schema/index.js";
 
 class UsersRepository {
   async findById(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
     return user;
   }
 

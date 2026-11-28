@@ -18,8 +18,12 @@ describe("getLocalDate", () => {
   });
 
   it("follows daylight saving time (London is UTC+1 in summer)", () => {
-    expect(getLocalDate("Europe/London", new Date("2026-07-10T23:30:00Z"))).toBe("2026-07-11");
-    expect(getLocalDate("Europe/London", new Date("2026-01-10T23:30:00Z"))).toBe("2026-01-10");
+    expect(
+      getLocalDate("Europe/London", new Date("2026-07-10T23:30:00Z"))
+    ).toBe("2026-07-11");
+    expect(
+      getLocalDate("Europe/London", new Date("2026-01-10T23:30:00Z"))
+    ).toBe("2026-01-10");
   });
 });
 

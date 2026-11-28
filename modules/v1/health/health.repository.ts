@@ -27,7 +27,10 @@ class HealthRepository {
       await check();
       return { status: "up", latencyMs: Math.round(performance.now() - start) };
     } catch {
-      return { status: "down", latencyMs: Math.round(performance.now() - start) };
+      return {
+        status: "down",
+        latencyMs: Math.round(performance.now() - start),
+      };
     }
   }
 }

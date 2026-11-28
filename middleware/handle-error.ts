@@ -1,5 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
-import { ErrorHandler, mapDatabaseError, SERVER_ERROR } from "../helper/index.js";
+import {
+  ErrorHandler,
+  mapDatabaseError,
+  SERVER_ERROR,
+} from "../helper/index.js";
 import { FAILURE } from "../utils/constant.js";
 import { logger } from "../core/index.js";
 
@@ -13,7 +17,12 @@ const sendError = (res: Response, error: ErrorHandler): void => {
 };
 
 // Express treats a middleware with 4 arguments as the error handler.
-export const handleError = (err: unknown, _req: Request, res: Response, _next: NextFunction): void => {
+export const handleError = (
+  err: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+): void => {
   if (err instanceof ErrorHandler) {
     sendError(res, err);
     return;
@@ -27,5 +36,9 @@ export const handleError = (err: unknown, _req: Request, res: Response, _next: N
   }
 
   logger.error({ err }, "Unhandled error");
-  res.status(SERVER_ERROR).json({ status: FAILURE, statusCode: SERVER_ERROR, message: "Something went wrong" });
+  res.status(SERVER_ERROR).json({
+    status: FAILURE,
+    statusCode: SERVER_ERROR,
+    message: "Something went wrong",
+  });
 };

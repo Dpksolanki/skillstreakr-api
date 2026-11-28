@@ -1,5 +1,7 @@
 import type { Logger } from "pino";
-import HealthRepository, { type DependencyStatus } from "./health.repository.js";
+import HealthRepository, {
+  type DependencyStatus,
+} from "./health.repository.js";
 
 export interface HealthStatus {
   status: "up" | "down";
@@ -22,11 +24,18 @@ class HealthService {
     const baseLog = { service: "health", module: "get_status" };
 
     // Both checks at the same time, so a slow one doesn't delay the other.
-    const [database, redis] = await Promise.all([this.repository.checkDatabase(), this.repository.checkRedis()]);
-    const status = database.status === "up" && redis.status === "up" ? "up" : "down";
+    const [database, redis] = await Promise.all([
+      this.repository.checkDatabase(),
+      this.repository.checkRedis(),
+    ]);
+    const status =
+      database.status === "up" && redis.status === "up" ? "up" : "down";
 
     if (status === "down") {
-      log.warn({ ...baseLog, step: "DEPENDENCY_DOWN", database, redis }, "Health check failed");
+      log.warn(
+        { ...baseLog, step: "DEPENDENCY_DOWN", database, redis },
+        "Health check failed"
+      );
     }
 
     return {

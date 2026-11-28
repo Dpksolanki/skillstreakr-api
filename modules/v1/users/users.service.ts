@@ -5,7 +5,15 @@ import UsersRepository from "./users.repository.js";
 // What the API may show about a user. Listed one by one, so a new secret column never leaks by accident.
 export type PublicUser = Pick<
   User,
-  "id" | "email" | "emailVerifiedAt" | "name" | "timezone" | "dailyGoalMinutes" | "role" | "plan" | "createdAt"
+  | "id"
+  | "email"
+  | "emailVerifiedAt"
+  | "name"
+  | "timezone"
+  | "dailyGoalMinutes"
+  | "role"
+  | "plan"
+  | "createdAt"
 >;
 
 export const toPublicUser = (user: User): PublicUser => ({

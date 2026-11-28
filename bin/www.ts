@@ -9,7 +9,9 @@ const server = http.createServer(app);
 server.listen(env.PORT);
 
 server.on("listening", () => {
-  logger.info(`Server ${process.pid} running on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  logger.info(
+    `Server ${process.pid} running on http://localhost:${env.PORT} (${env.NODE_ENV})`
+  );
 });
 
 server.on("error", (error: NodeJS.ErrnoException) => {
@@ -27,7 +29,11 @@ const shutdown = (signal: string): void => {
     void Promise.allSettled([closeDb(), closeRedis()])
       .then((results) => {
         for (const result of results) {
-          if (result.status === "rejected") logger.error({ err: result.reason }, "Failed to close a connection");
+          if (result.status === "rejected")
+            logger.error(
+              { err: result.reason },
+              "Failed to close a connection"
+            );
         }
       })
       .finally(() => process.exit(0));

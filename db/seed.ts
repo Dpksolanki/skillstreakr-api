@@ -21,7 +21,9 @@ const inserted = await db
   .returning({ id: users.id });
 
 logger.info(
-  inserted.length > 0 ? `Dev user ${env.DEV_USER_EMAIL} created` : `Dev user ${env.DEV_USER_EMAIL} already exists`,
+  inserted.length > 0
+    ? `Dev user ${env.DEV_USER_EMAIL} created`
+    : `Dev user ${env.DEV_USER_EMAIL} already exists`
 );
 
 await closeDb();
